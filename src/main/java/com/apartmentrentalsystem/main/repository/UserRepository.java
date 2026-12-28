@@ -10,5 +10,4 @@ public interface UserRepository {
     List<User> findAll();
     boolean update(User user);
     boolean delete(int userId);
-    boolean login(String email, String password);
 }

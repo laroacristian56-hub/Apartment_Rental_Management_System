@@ -111,22 +111,6 @@ public class UserRepositoryImpl implements UserRepository {
         }
     }
 
-    @Override
-    public boolean login(String email, String password) {
-        String sql = "SELECT user_id FROM users WHERE email = ? AND password_hash = ? AND is_active = TRUE";
-        try (Connection conn = Database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email);
-            ps.setString(2, password);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
-            }
-        } catch (SQLException e) {
-            System.out.println("Error during login: " + e.getMessage());
-            return false;
-        }
-    }
-
     private User mapRow(ResultSet rs) throws SQLException {
         return new User(
             rs.getInt("user_id"),

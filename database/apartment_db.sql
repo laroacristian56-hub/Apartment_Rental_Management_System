@@ -90,6 +90,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 -- Default starter accounts for first-time login testing (ADMIN, STAFF, TENANT)
 INSERT IGNORE INTO users (user_id, full_name, email, phone, password_hash, role, is_active) VALUES
-(1, 'System Admin', 'admin@apartment.com', '09170000001', 'admin123', 'ADMIN', TRUE),
-(2, 'Building Staff', 'staff@apartment.com', '09170000002', 'staff123', 'STAFF', TRUE),
-(3, 'Sample Tenant', 'tenant@apartment.com', '09170000003', 'tenant123', 'TENANT', TRUE);
+(1, 'System Admin', 'admin@apartment.com', '09170000001', 'pbkdf2-sha256$310000$ABEiM0RVZneImaq7zN3u/w==$93J8BAGZj5+6W/Of24a2BZEzlgSWOcQE+jHsm8b1E5M=', 'ADMIN', TRUE),
+(2, 'Building Staff', 'staff@apartment.com', '09170000002', 'pbkdf2-sha256$310000$ECEyQ1RldoeYqbq73N3t7w==$2EDefpbEuq10CZCaWNNVVCzp2HfoeH5Xi+OnFpu9k3s=', 'STAFF', TRUE),
+(3, 'Sample Tenant', 'tenant@apartment.com', '09170000003', 'pbkdf2-sha256$310000$/+7dzLuqmYh3ZlVEMyIRAA==$bu9r2GQHZ2stnjOwZ7oBbKRW55aT3am6k7IWhIyVKEg=', 'TENANT', TRUE);

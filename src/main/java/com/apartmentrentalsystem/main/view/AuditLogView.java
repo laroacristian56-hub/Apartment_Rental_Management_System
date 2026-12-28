@@ -15,6 +15,8 @@ import com.apartmentrentalsystem.main.service.PaymentService;
 import com.apartmentrentalsystem.main.service.UnitService;
 import com.apartmentrentalsystem.main.service.UserService;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.Scanner;
 
 public class AuditLogView {
@@ -112,6 +114,61 @@ public class AuditLogView {
         System.out.printf("  | %-20s | %-20s | %-20s |%n", availableUnits + " available", unpaidInvoices + " unpaid bills", "Need attention");
         System.out.println("  +----------------------+----------------------+----------------------+");
         System.out.println("\n  Total payments collected: " + ConsoleUi.color(InputHelper.money(totalCollected), "1;32"));
+
+        System.out.println("\n  UNPAID INVOICES");
+        List<Invoice> unpaidInvoiceList = invoices.stream()
+            .filter(invoice -> !"PAID".equalsIgnoreCase(invoice.getStatus()))
+            .toList();
+        if (unpaidInvoiceList.isEmpty()) {
+            System.out.println("  No unpaid invoices found.");
+        } else {
+            Map<Integer, Lease> leasesById = new HashMap<>();
+            for (Lease lease : leases) leasesById.put(lease.getLeaseId(), lease);
+            Map<Integer, User> usersById = new HashMap<>();
+            for (User user : userService.getAllUsers()) usersById.put(user.getUserId(), user);
+            Map<Integer, Unit> unitsById = new HashMap<>();
+            for (Unit unit : units) unitsById.put(unit.getUnitId(), unit);
+
+            System.out.printf("  %-7s %-20s %-12s %-12s %-12s %-15s %-12s%n",
+                "INVOICE", "TENANT", "UNIT", "BILLING", "DUE DATE", "TOTAL DUE", "STATUS");
+            System.out.println("  -----------------------------------------------------------------------------------------------");
+            for (Invoice invoice : unpaidInvoiceList) {
+                Lease lease = leasesById.get(invoice.getLeaseId());
+                User tenant = lease == null ? null : usersById.get(lease.getTenantId());
+                Unit unit = lease == null ? null : unitsById.get(lease.getUnitId());
+                System.out.printf("  %-7d %-20.20s %-12.12s %-12s %-12s %-15s %-12s%n",
+                    invoice.getInvoiceId(), tenant == null ? "Unknown tenant" : tenant.getFullName(),
+                    unit == null ? "Unknown unit" : unit.getUnitNumber(), invoice.getBillingMonth(),
+                    invoice.getDueDate(), InputHelper.money(invoice.getTotalDue()), invoice.getStatus());
+            }
+        }
+
+        System.out.println("\n  ACTIVE LEASE CONTRACTS");
+        List<Lease> activeLeaseList = leases.stream()
+            .filter(lease -> "ACTIVE".equalsIgnoreCase(lease.getStatus()))
+            .toList();
+        if (activeLeaseList.isEmpty()) {
+            System.out.println("  No active leases found.");
+            return;
+        }
+
+        Map<Integer, Unit> unitsById = new HashMap<>();
+        for (Unit unit : units) unitsById.put(unit.getUnitId(), unit);
+        Map<Integer, User> usersById = new HashMap<>();
+        for (User user : userService.getAllUsers()) usersById.put(user.getUserId(), user);
+
+        System.out.printf("  %-7s %-20s %-12s %-12s %-12s %-15s %-15s%n",
+            "LEASE", "TENANT", "UNIT", "START", "END", "MONTHLY RENT", "DEPOSIT");
+        System.out.println("  -----------------------------------------------------------------------------------------------");
+        for (Lease lease : activeLeaseList) {
+            User tenant = usersById.get(lease.getTenantId());
+            Unit unit = unitsById.get(lease.getUnitId());
+            String tenantName = tenant == null ? "Unknown tenant" : tenant.getFullName();
+            String unitNumber = unit == null ? "Unknown unit" : unit.getUnitNumber();
+            System.out.printf("  %-7d %-20.20s %-12.12s %-12s %-12s %-15s %-15s%n",
+                lease.getLeaseId(), tenantName, unitNumber, lease.getStartDate(), lease.getEndDate(),
+                InputHelper.money(lease.getAgreedRent()), InputHelper.money(lease.getSecurityDeposit()));
+        }
     }
 
     private void viewAllLogs() {

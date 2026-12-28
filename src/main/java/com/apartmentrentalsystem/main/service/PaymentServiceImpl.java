@@ -24,17 +24,7 @@ public class PaymentServiceImpl implements PaymentService {
         if (invoice == null) {
             return false;
         }
-        boolean saved = paymentRepository.create(payment);
-        if (saved) {
-            double totalPaid = getTotalPaidForInvoice(invoice.getInvoiceId());
-            if (totalPaid >= invoice.getTotalDue()) {
-                invoice.setStatus("PAID");
-            } else {
-                invoice.setStatus("PARTIAL");
-            }
-            invoiceRepository.update(invoice);
-        }
-        return saved;
+        return paymentRepository.create(payment) && refreshInvoiceStatus(invoice.getInvoiceId());
     }
 
     @Override
@@ -71,18 +61,40 @@ public class PaymentServiceImpl implements PaymentService {
         if (!isValidPayment(payment)) {
             return false;
         }
-        if (paymentRepository.findById(payment.getPaymentId()) == null) {
+        Payment existing = paymentRepository.findById(payment.getPaymentId());
+        if (existing == null) {
             return false;
         }
-        return paymentRepository.update(payment);
+        if (invoiceRepository.findById(payment.getInvoiceId()) == null || !paymentRepository.update(payment)) {
+            return false;
+        }
+        boolean oldInvoiceUpdated = existing.getInvoiceId() == payment.getInvoiceId()
+                || refreshInvoiceStatus(existing.getInvoiceId());
+        return refreshInvoiceStatus(payment.getInvoiceId()) && oldInvoiceUpdated;
     }
 
     @Override
     public boolean deletePayment(int paymentId) {
-        if (paymentRepository.findById(paymentId) == null) {
+        Payment existing = paymentRepository.findById(paymentId);
+        if (existing == null) {
             return false;
         }
-        return paymentRepository.delete(paymentId);
+        return paymentRepository.delete(paymentId) && refreshInvoiceStatus(existing.getInvoiceId());
+    }
+
+    private boolean refreshInvoiceStatus(int invoiceId) {
+        Invoice invoice = invoiceRepository.findById(invoiceId);
+        if (invoice == null) return false;
+
+        double totalPaid = getTotalPaidForInvoice(invoiceId);
+        if (totalPaid <= 0) {
+            invoice.setStatus("UNPAID");
+        } else if (totalPaid >= invoice.getTotalDue()) {
+            invoice.setStatus("PAID");
+        } else {
+            invoice.setStatus("PARTIAL");
+        }
+        return invoiceRepository.update(invoice);
     }
 
     private boolean isValidPayment(Payment payment) {
