@@ -33,11 +33,10 @@ public class InvoiceView {
             InputHelper.printHeader("INVOICE MANAGEMENT");
             ConsoleUi.menuItem("1", "Generate invoice", "Create a monthly bill");
             ConsoleUi.menuItem("2", "View invoices", "Browse billing records");
-            ConsoleUi.menuItem("3", "View invoice", "Choose a bill to inspect");
             ConsoleUi.menuItem("4", "Update invoice", "Edit billing information");
             ConsoleUi.menuItem("5", "Delete invoice", "Remove an invoice");
             ConsoleUi.menuItem("0", "Back", "Return to dashboard");
-            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 5);
+            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 4);
 
             switch (choice) {
                 case 1:
@@ -45,9 +44,6 @@ public class InvoiceView {
                     break;
                 case 2:
                     viewAllInvoices();
-                    break;
-                case 3:
-                    findInvoice();
                     break;
                 case 4:
                     updateInvoice();

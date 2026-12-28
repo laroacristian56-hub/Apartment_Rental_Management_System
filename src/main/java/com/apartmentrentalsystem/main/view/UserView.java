@@ -20,12 +20,10 @@ public class UserView {
             InputHelper.printHeader("USER MANAGEMENT");
             ConsoleUi.menuItem("1", "Add user", "Create an account");
             ConsoleUi.menuItem("2", "View users", "Browse all accounts");
-            ConsoleUi.menuItem("3", "View user", "Choose an account to inspect");
-            ConsoleUi.menuItem("4", "Update user", "Edit account details");
-            ConsoleUi.menuItem("5", "Delete user", "Remove an account");
-            ConsoleUi.menuItem("6", "Test login", "Check sign-in details");
+            ConsoleUi.menuItem("3", "Update user", "Edit account details");
+            ConsoleUi.menuItem("4", "Delete user", "Remove an account");
             ConsoleUi.menuItem("0", "Back", "Return to dashboard");
-            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 6);
+            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 4);
 
             switch (choice) {
                 case 1:
@@ -35,16 +33,10 @@ public class UserView {
                     viewAllUsers();
                     break;
                 case 3:
-                    findUser();
-                    break;
-                case 4:
                     updateUser();
                     break;
-                case 5:
+                case 4:
                     deleteUser();
-                    break;
-                case 6:
-                    testLogin();
                     break;
                 case 0:
                     System.out.println("Returning to main menu...");
@@ -124,17 +116,6 @@ public class UserView {
             System.out.println("User deleted successfully!");
         } else {
             System.out.println("Failed to delete user (ID may not exist or is in use).");
-        }
-    }
-
-    private void testLogin() {
-        ConsoleUi.clearScreen();
-        String email = InputHelper.readEmail(scanner, "Email");
-        String password = InputHelper.readPassword(scanner, "Password");
-        if (userService.login(email, password)) {
-            System.out.println("Login successful!");
-        } else {
-            System.out.println("Invalid email/password or inactive account.");
         }
     }
 

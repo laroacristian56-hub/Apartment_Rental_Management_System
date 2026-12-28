@@ -20,11 +20,10 @@ public class UnitView {
             InputHelper.printHeader("UNIT MANAGEMENT");
             ConsoleUi.menuItem("1", "Add unit", "Register a rental home");
             ConsoleUi.menuItem("2", "View units", "Browse units and availability");
-            ConsoleUi.menuItem("3", "View unit", "Choose a home to inspect");
             ConsoleUi.menuItem("4", "Update unit", "Edit unit information");
             ConsoleUi.menuItem("5", "Delete unit", "Remove a unit");
             ConsoleUi.menuItem("0", "Back", "Return to dashboard");
-            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 5);
+            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 4);
 
             switch (choice) {
                 case 1:
@@ -32,9 +31,6 @@ public class UnitView {
                     break;
                 case 2:
                     viewAllUnits();
-                    break;
-                case 3:
-                    findUnit();
                     break;
                 case 4:
                     updateUnit();

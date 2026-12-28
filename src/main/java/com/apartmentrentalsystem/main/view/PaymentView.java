@@ -24,10 +24,9 @@ public class PaymentView {
             InputHelper.printHeader("PAYMENT MANAGEMENT");
             ConsoleUi.menuItem("1", "Record payment", "Apply a payment to an invoice");
             ConsoleUi.menuItem("2", "View payments", "Browse payment history");
-            ConsoleUi.menuItem("3", "View payment", "Choose a payment to inspect");
             ConsoleUi.menuItem("4", "Delete payment", "Remove a payment record");
             ConsoleUi.menuItem("0", "Back", "Return to dashboard");
-            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 4);
+            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 3);
 
             switch (choice) {
                 case 1:
@@ -35,9 +34,6 @@ public class PaymentView {
                     break;
                 case 2:
                     viewAllPayments();
-                    break;
-                case 3:
-                    findPayment();
                     break;
                 case 4:
                     deletePayment();

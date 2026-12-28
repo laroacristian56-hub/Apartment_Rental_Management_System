@@ -29,11 +29,10 @@ public class MaintenanceRequestView {
             InputHelper.printHeader("MAINTENANCE REQUESTS");
             ConsoleUi.menuItem("1", "Add request", "Log a property issue");
             ConsoleUi.menuItem("2", "View requests", "Browse resident requests");
-            ConsoleUi.menuItem("3", "View request", "Choose a request to inspect");
             ConsoleUi.menuItem("4", "Update request", "Assign or change status");
             ConsoleUi.menuItem("5", "Delete request", "Remove a request record");
             ConsoleUi.menuItem("0", "Back", "Return to dashboard");
-            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 5);
+            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 4);
 
             switch (choice) {
                 case 1:
@@ -41,9 +40,6 @@ public class MaintenanceRequestView {
                     break;
                 case 2:
                     viewAllRequests();
-                    break;
-                case 3:
-                    findRequest();
                     break;
                 case 4:
                     updateRequest();

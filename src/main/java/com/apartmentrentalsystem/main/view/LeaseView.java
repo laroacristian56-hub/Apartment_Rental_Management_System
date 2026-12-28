@@ -28,11 +28,10 @@ public class LeaseView {
             InputHelper.printHeader("LEASE MANAGEMENT");
             ConsoleUi.menuItem("1", "Create lease", "Choose a tenant and available home");
             ConsoleUi.menuItem("2", "View leases", "Browse rental agreements");
-            ConsoleUi.menuItem("3", "View lease", "Choose an agreement to inspect");
             ConsoleUi.menuItem("4", "Update lease", "Edit an agreement");
             ConsoleUi.menuItem("5", "Delete lease", "Remove an agreement");
             ConsoleUi.menuItem("0", "Back", "Return to dashboard");
-            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 5);
+            choice = InputHelper.readMenuChoice(scanner, "\n  Select an option: ", 4);
 
             switch (choice) {
                 case 1:
@@ -40,9 +39,6 @@ public class LeaseView {
                     break;
                 case 2:
                     viewAllLeases();
-                    break;
-                case 3:
-                    findLease();
                     break;
                 case 4:
                     updateLease();
