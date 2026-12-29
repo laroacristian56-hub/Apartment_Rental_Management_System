@@ -254,3 +254,6 @@ This repository is a Capstone 2 project.
 - **Lorica, Reina angeleigh**
 - **Rañola, Cassandramher**
 - **Alvarez, Moises ker**
+
+## Acknowledgements
+- **Jareth Ronquillo and Joysis Tech Voc Inc.**
