@@ -10,6 +10,10 @@ public interface LeaseRepository {
     }
     Lease findById(int leaseId);
     List<Lease> findByTenantId(int tenantId);
+    default boolean hasActiveLeaseForTenant(int tenantId) {
+        return findByTenantId(tenantId).stream()
+                .anyMatch(lease -> "ACTIVE".equalsIgnoreCase(lease.getStatus()));
+    }
     List<Lease> findAll();
     boolean update(Lease lease);
     boolean delete(int leaseId);

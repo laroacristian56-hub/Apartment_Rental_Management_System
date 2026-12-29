@@ -20,6 +20,9 @@ public class LeaseServiceImpl implements LeaseService {
         if (!isValidLease(lease)) {
             return false;
         }
+        if (leaseRepository.hasActiveLeaseForTenant(lease.getTenantId())) {
+            return false;
+        }
         Unit unit = unitRepository.findById(lease.getUnitId());
         if (unit == null || !"AVAILABLE".equalsIgnoreCase(unit.getStatus())) {
             return false;

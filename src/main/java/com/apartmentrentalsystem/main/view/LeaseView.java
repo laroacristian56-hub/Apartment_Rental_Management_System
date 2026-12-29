@@ -61,13 +61,16 @@ public class LeaseView {
         List<Unit> availableUnits = unitService.getAllUnits().stream()
             .filter(unit -> "AVAILABLE".equalsIgnoreCase(unit.getStatus())).toList();
         List<User> tenants = userService.getAllUsers().stream()
-            .filter(user -> "TENANT".equalsIgnoreCase(user.getRole()) && user.isActive()).toList();
+            .filter(user -> "TENANT".equalsIgnoreCase(user.getRole()) && user.isActive())
+            .filter(user -> leaseService.getLeasesByTenantId(user.getUserId()).stream()
+                .noneMatch(lease -> "ACTIVE".equalsIgnoreCase(lease.getStatus())))
+            .toList();
         if (availableUnits.isEmpty()) {
             System.out.println("No available units. Add or free a unit before creating a lease.");
             return;
         }
         if (tenants.isEmpty()) {
-            System.out.println("No active tenant accounts found. Add a tenant account first.");
+            System.out.println("No eligible tenants found. Each tenant must finish or terminate their active lease before renting another unit.");
             return;
         }
         ConsoleUi.choiceListStart("Available units", "Choose the apartment for this lease.");
@@ -99,7 +102,7 @@ public class LeaseView {
         if (leaseService.addLease(lease)) {
             System.out.println("Lease created! Unit status automatically updated to OCCUPIED.");
         } else {
-            System.out.println("Failed to add lease. Make sure the unit is AVAILABLE, tenant exists, and dates are valid.");
+            System.out.println("Failed to add lease. Check that the unit is AVAILABLE, the tenant has no active lease, and the dates are valid.");
         }
     }
 

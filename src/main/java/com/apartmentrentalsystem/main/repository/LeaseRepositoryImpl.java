@@ -34,10 +34,33 @@ public class LeaseRepositoryImpl implements LeaseRepository {
     public boolean createAndOccupyAvailableUnit(Lease lease) {
         String claimUnitSql = "UPDATE units SET status = 'OCCUPIED' WHERE unit_id = ? AND status = 'AVAILABLE'";
         String insertLeaseSql = "INSERT INTO leases (unit_id, tenant_id, start_date, end_date, agreed_rent, security_deposit, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String lockTenantSql = "SELECT user_id FROM users WHERE user_id = ? FOR UPDATE";
+        String activeLeaseSql = "SELECT lease_id FROM leases WHERE tenant_id = ? AND UPPER(status) = 'ACTIVE' LIMIT 1";
 
         try (Connection conn = Database.getConnection()) {
             conn.setAutoCommit(false);
             try {
+                // Serialize lease creation for the same tenant so concurrent requests
+                // cannot both pass the active-lease check.
+                try (PreparedStatement lockTenant = conn.prepareStatement(lockTenantSql)) {
+                    lockTenant.setInt(1, lease.getTenantId());
+                    try (ResultSet tenant = lockTenant.executeQuery()) {
+                        if (!tenant.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+                try (PreparedStatement activeLease = conn.prepareStatement(activeLeaseSql)) {
+                    activeLease.setInt(1, lease.getTenantId());
+                    try (ResultSet active = activeLease.executeQuery()) {
+                        if (active.next()) {
+                            conn.rollback();
+                            return false;
+                        }
+                    }
+                }
+
                 try (PreparedStatement claim = conn.prepareStatement(claimUnitSql)) {
                     claim.setInt(1, lease.getUnitId());
                     if (claim.executeUpdate() != 1) {
